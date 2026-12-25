@@ -170,24 +170,6 @@
       to { transform: rotate(360deg); }
     }
 
-    .hero-bgm-hint {
-      margin-top: 16px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12.5px;
-      color: var(--ink-muted);
-      cursor: pointer;
-      padding: 4px 12px;
-      border-radius: 999px;
-      transition: color 0.2s ease, background 0.2s ease;
-    }
-
-    .hero-bgm-hint:hover {
-      color: var(--berry);
-      background: var(--berry-soft);
-    }
-
     .mobile-menu-btn {
       display: none;
     }
@@ -2075,7 +2057,6 @@
               <div class="hero-sub">${escapeHtml(D.meta.subtitle)}</div>
               <p class="hero-tagline">${escapeHtml(D.meta.heroTagline)}</p>
               <a class="hero-cta" href="#overview">${escapeHtml(D.meta.ctaText)} ↓</a>
-              ${D.meta.bgm ? `<div style="margin-top:4px;"><span class="hero-bgm-hint" id="heroBgmHint" role="button" tabindex="0">🎵 轻点开启背景音乐 · ${escapeHtml(D.meta.bgm.artist)}《${escapeHtml(D.meta.bgm.title)}》</span></div>` : ""}
             </div>
           </section>
 
@@ -2677,7 +2658,6 @@
         const audio = document.getElementById("bgmAudio");
         const btn = document.getElementById("bgmToggle");
         const label = document.getElementById("bgmLabel");
-        const heroHint = document.getElementById("heroBgmHint");
         if (!bgm || !bgm.src || !audio || !btn) {
           if (btn) btn.style.display = "none";
           return;
@@ -2694,11 +2674,6 @@
         function updateUi(playing) {
           btn.classList.toggle("is-playing", playing);
           if (label) label.textContent = playing ? "播放中" : "音乐";
-          if (heroHint) {
-            heroHint.textContent = playing
-              ? `🎵 正在播放：${bgm.artist}《${bgm.title}》（点此暂停）`
-              : `🎵 轻点屏幕任意处开启背景音乐 · ${bgm.artist}《${bgm.title}》`;
-          }
         }
 
         function fadeInVolume() {
@@ -2765,13 +2740,6 @@
           togglePlay();
         });
 
-        if (heroHint) {
-          heroHint.addEventListener("click", e => {
-            e.stopPropagation();
-            togglePlay();
-          });
-        }
-
         function tryWeChatPlay() {
           if (userPaused) return;
           if (window.WeixinJSBridge && typeof window.WeixinJSBridge.invoke === "function") {
@@ -2793,7 +2761,7 @@
             cleanupUnlock();
             return;
           }
-          if (e.target && (e.target.closest("#bgmToggle") || e.target.closest("#heroBgmHint"))) {
+          if (e.target && e.target.closest("#bgmToggle")) {
             return;
           }
           tryPlay();
